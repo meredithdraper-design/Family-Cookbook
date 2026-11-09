@@ -514,6 +514,28 @@ body.is-home .home-bottom{display:none}
 
 #music-btn.off{opacity:.55;text-decoration:line-through;text-decoration-thickness:2px}
 
+.photos:not(:empty){margin-top:30px}
+.photos h3{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.05em;margin:0 0 .8rem;padding-bottom:.35rem;border-bottom:1.5px solid var(--ink)}
+.photos figure{margin:0}
+.photos figcaption{font-size:.95rem;color:var(--ink-soft);margin-top:6px}
+.photos figcaption strong{font-weight:600;color:var(--ink)}
+.photos .ph-cap{display:block}
+.ph-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;font:inherit}
+.ph-main .ph-open img{display:block;width:100%;max-height:560px;object-fit:contain;background:var(--card);border:1px solid var(--rule);box-shadow:0 8px 16px -10px rgba(67,37,18,.6)}
+.ph-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:16px}
+.ph-thumb .ph-open img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--rule)}
+.ph-thumb figcaption{font-size:.85rem}
+.ph-add,.ph-add-quiet{margin:18px 0 0;text-align:center}
+.ph-add-quiet{margin-top:0}
+.linkish{background:none;border:0;padding:4px 6px;font:inherit;font-size:.95rem;color:var(--olive-deep);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.photo-form{margin-top:16px;border:1px solid var(--ink);padding:16px 18px 6px;background-color:var(--card);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--rule)}
+.photo-form[hidden]{display:none}
+.photo-form h4{font-family:var(--script);font-weight:400;font-size:2rem;line-height:1;margin:0 0 .6rem}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(30,16,8,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:80vh;object-fit:contain;border:1px solid var(--rule);background:var(--card)}
+.lightbox p{color:#fffaf0;margin:0;text-align:center;max-width:70ch}
+.lb-close{align-self:flex-end}
+
 /* ---------- Footer ---------- */
 .closing{margin:clamp(40px,7vw,84px) auto 0;text-align:center;padding:0 8px}
 .closing p{margin:0}
@@ -532,7 +554,7 @@ body.is-home .home-bottom{display:none}
   .frame::before,.frame::after,.sheet::before,.sheet::after,.deco{display:none}
   .frame{margin:0;padding:0;border:0}
   .sheet{border:0;padding:0;min-height:0}
-  .masthead,.tabs,.no-print,.closing,.back,.actions,.pantry-line,.notice{display:none!important}
+  .masthead,.tabs,.no-print,.closing,.back,.actions,.pantry-line,.notice,.photos{display:none!important}
   .print-head{display:block;text-align:center;font-family:var(--display);font-weight:800;letter-spacing:.06em;font-size:12pt;margin-bottom:10pt;padding-bottom:6pt;border-bottom:1pt solid #000}
   .cols{grid-template-columns:minmax(0,4fr) minmax(0,6fr)!important;gap:22pt}
   .info{box-shadow:none;background:none;border:1pt solid #000}
@@ -1343,6 +1365,77 @@ function wireBrowse(){
 }
 
 /* ---------------------------------------------------------------------
+   Finished-dish photos: a section at the bottom of each recipe
+   --------------------------------------------------------------------- */
+const photosFor = rid => API.photos.filter(p=>p.rid===rid).sort((a,b)=>a.ts-b.ts);
+const mainPhotoOf = list => list.find(p=>p.main) || list[0];      // the first photo is the main one until you pick another
+function photoWhen(p){ return p.ts ? new Date(p.ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : ''; }
+function photoCap(p){ return `<strong>${esc(p.author)}</strong>${photoWhen(p)?', '+esc(photoWhen(p)):''}${p.caption?`<span class="ph-cap">${esc(p.caption)}</span>`:''}`; }
+function photoFormHTML(r, open){
+  const needCode = API.codeRequired && !store.get('dw.code','');
+  return `<form class="photo-form no-print" id="photo-form" data-rid="${esc(r.id)}" ${open?'':'hidden'} novalidate>
+      <h4>Share a photo of your finished dish</h4>
+      <div class="field"><label for="p-file">Photo</label><input id="p-file" type="file" accept="image/*"></div>
+      <div class="field"><label for="p-name">Your name</label><input id="p-name" type="text" maxlength="60" autocomplete="name" value="${esc(store.get('dw.author',''))}"></div>
+      <div class="field"><label for="p-cap">Caption <span class="opt">(optional)</span></label><input id="p-cap" type="text" maxlength="140" placeholder="Made it for Thanksgiving"></div>
+      ${needCode?`<div class="field"><label for="p-code">Family code</label><input id="p-code" type="text" autocomplete="off"></div>`:''}
+      <div class="hp" aria-hidden="true"><label>Website <input id="p-site" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn solid" type="submit">Share photo</button> <button class="btn" type="button" id="photo-cancel">Cancel</button>
+      <p class="msg" id="p-msg" role="status" aria-live="polite"></p>
+    </form>`;
+}
+function photosBoxHTML(r, msg, kind, open){
+  if (!CONFIG.WEB_APP_URL) return '';
+  const list = photosFor(r.id), main = mainPhotoOf(list), rest = list.filter(p=>p!==main);
+  const note = msg ? `<p class="msg ${kind||''}" role="status">${esc(msg)}</p>` : '';
+  const thumb = (p,w,cls) => `<figure class="${cls}"><button type="button" class="ph-open" data-fid="${esc(p.fileId)}" data-cap="${esc(p.author+(p.caption?': '+p.caption:''))}" aria-label="Enlarge the photo from ${esc(p.author)}"><img loading="lazy" src="${thumbUrl(p.fileId,w)}" alt="Finished dish photo shared by ${esc(p.author)}"></button><figcaption>${photoCap(p)}</figcaption></figure>`;
+  if (!list.length) return note+`<p class="ph-add-quiet no-print"><button type="button" class="linkish" id="photo-add">Add a photo of your finished dish</button></p>`+photoFormHTML(r, open);
+  return `<h3 id="photos-h">Family photos</h3>${note}${thumb(main,1000,'ph-main')}
+    ${rest.length?`<div class="ph-row">${rest.map(p=>thumb(p,400,'ph-thumb')).join('')}</div>`:''}
+    <p class="ph-add no-print"><button type="button" class="btn" id="photo-add">Add a photo of your finished dish</button></p>`+photoFormHTML(r, open);
+}
+function renderPhotosBox(r, msg, kind, open){
+  const box = $('#photos-box'); if (!box) return;
+  box.innerHTML = photosBoxHTML(r, msg, kind, open);
+}
+function openPhoto(fid, cap){
+  const o = document.createElement('div'); o.className = 'lightbox no-print'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Photo');
+  o.innerHTML = `<button type="button" class="lb-close btn">Close</button><img src="${thumbUrl(fid,1600)}" alt=""><p>${esc(cap||'')}</p>`;
+  const close = ()=>{ o.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e=>{ if (e.key==='Escape') close(); };
+  o.addEventListener('click', close); document.addEventListener('keydown', onKey);
+  document.body.appendChild(o); o.querySelector('.lb-close').focus();
+}
+function onPhotoClick(e){
+  const t = e.target;
+  const open = t.closest('.ph-open'); if (open){ openPhoto(open.dataset.fid, open.dataset.cap); return; }
+  if (t.closest('#photo-add')){ const f = $('#photo-form'); if (f){ f.hidden = false; const first = $('#p-file'); if (first) first.focus(); } return; }
+  if (t.closest('#photo-cancel')){ const f = $('#photo-form'); if (f) f.hidden = true; }
+}
+async function onPhotoSubmit(e){
+  const form = e.target.closest('#photo-form'); if (!form) return;
+  e.preventDefault();
+  const r = RECIPES.find(x=>x.id===form.dataset.rid); if (!r) return;
+  const msg = $('#p-msg'), btn = form.querySelector('button[type=submit]');
+  const name = $('#p-name').value.trim(), cap = $('#p-cap').value.trim(), file = $('#p-file').files[0];
+  const codeEl = $('#p-code'); if (codeEl && codeEl.value.trim()) store.set('dw.code', codeEl.value.trim());
+  if (!file) return setMsg(msg,'Please choose a photo.','err');
+  if (!name) return setMsg(msg,'Please add your name.','err');
+  store.set('dw.author', name);
+  btn.disabled = true; setMsg(msg, 'Uploading your photo...', '');
+  try{
+    const img = await downscale(file,1600,0.82);
+    const res = await API.post({action:'dishphoto', recipeId:r.id, recipeName:r.name, author:name, caption:cap, imageBase64:img.base64, mimeType:img.mime, website:$('#p-site').value});
+    if (!res.ok){
+      if (res.error==='code'){ store.set('dw.code',''); API.codeRequired = true; renderPhotosBox(r,'That family code did not work. Please check it and try again.','err',true); return; }
+      throw new Error(res.error || 'Something went wrong.');
+    }
+    API.photos.push(res.photo);
+    renderPhotosBox(r, 'Thank you! Your photo is now part of this recipe.', 'ok');
+  }catch(err){ setMsg(msg, err.message || 'Something went wrong. Please try again.', 'err'); btn.disabled = false; }
+}
+
+/* ---------------------------------------------------------------------
    Recipe view
    --------------------------------------------------------------------- */
 function infoHTML(text){
@@ -1376,13 +1469,13 @@ function fallbackCopy(text,done){
    Family web app (notes, photos, new recipes)
    --------------------------------------------------------------------- */
 const API = {
-  notes:[], codeRequired:false, ready:false,
+  notes:[], photos:[], codeRequired:false, ready:false,
   async load(){
     if (!CONFIG.WEB_APP_URL) return;
     try{
       const res = await fetch(CONFIG.WEB_APP_URL, {cache:'no-store'});
       const j = await res.json();
-      if (j.ok){ API.notes = j.notes||[]; API.codeRequired = !!j.codeRequired; API.ready = true; }
+      if (j.ok){ API.notes = j.notes||[]; API.photos = j.photos||[]; API.codeRequired = !!j.codeRequired; API.ready = true; }
     }catch(e){ /* the rest of the site still works */ }
   },
   async post(payload){
@@ -1417,7 +1510,7 @@ function downscale(file, max, q){
 }
 function setMsg(el, text, kind){ el.textContent = text; el.className = 'msg'+(kind?' '+kind:''); }
 
-const thumbUrl = id => 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000';
+const thumbUrl = (id, w) => 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1000);
 function driveId(url){
   const u = String(url||''), m = u.match(/\/d\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
   return m ? m[1] : '';
@@ -1432,15 +1525,14 @@ function noteHTML(n){
 }
 function notesBoxHTML(r){
   const ns = API.notes.filter(n=>n.rid===r.id).sort((a,b)=>a.ts-b.ts);
-  const list = ns.length ? ns.map(noteHTML).join('') : '<p class="notes-empty">No notes yet. Be the first to share a memory, a tip, or a photo of how yours turned out.</p>';
+  const list = ns.length ? ns.map(noteHTML).join('') : '<p class="notes-empty">No notes yet. Be the first to share a memory or a tip.</p>';
   if (!CONFIG.WEB_APP_URL) return list+'<p class="notes-empty no-print">Notes and photos turn on once the site is connected to the Google Sheet (see the setup guide).</p>';
   const needCode = API.codeRequired && !store.get('dw.code','');
   return list+`
     <form class="note-form no-print" id="note-form" data-rid="${esc(r.id)}" novalidate>
-      <h4>Add a note or photo</h4>
+      <h4>Add a note</h4>
       <div class="field"><label for="n-name">Your name</label><input id="n-name" type="text" maxlength="60" autocomplete="name" value="${esc(store.get('dw.author',''))}"></div>
-      <div class="field"><label for="n-text">Your note or story <span class="opt">(optional if you add a photo)</span></label><textarea id="n-text" maxlength="2000" placeholder="A memory, a tip, what you changed..."></textarea></div>
-      <div class="field"><label for="n-photo">Photo <span class="opt">(optional)</span></label><input id="n-photo" type="file" accept="image/*"></div>
+      <div class="field"><label for="n-text">Your note or story</label><textarea id="n-text" maxlength="2000" placeholder="A memory, a tip, what you changed..."></textarea></div>
       ${needCode?`<div class="field"><label for="n-code">Family code</label><input id="n-code" type="text" autocomplete="off"></div>`:''}
       <div class="hp" aria-hidden="true"><label>Website <input id="n-site" type="text" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn solid" type="submit">Add to this recipe</button>
@@ -1458,10 +1550,10 @@ async function onNoteSubmit(e){
   e.preventDefault();
   const r = RECIPES.find(x=>x.id===form.dataset.rid); if (!r) return;
   const msg = $('#n-msg'), btn = form.querySelector('button[type=submit]');
-  const name = $('#n-name').value.trim(), text = $('#n-text').value.trim(), file = $('#n-photo').files[0];
+  const name = $('#n-name').value.trim(), text = $('#n-text').value.trim(), fileEl = $('#n-photo'), file = fileEl ? fileEl.files[0] : null;
   const codeEl = $('#n-code'); if (codeEl && codeEl.value.trim()) store.set('dw.code', codeEl.value.trim());
   if (!name) return setMsg(msg,'Please add your name.','err');
-  if (!text && !file) return setMsg(msg,'Please write a note or choose a photo.','err');
+  if (!text && !file) return setMsg(msg,'Please write a note.','err');
   store.set('dw.author', name);
   btn.disabled = true; setMsg(msg, file ? 'Uploading your photo...' : 'Saving...', '');
   try{
@@ -1568,7 +1660,7 @@ function renderRecipe(id){
           </section>
         </div>
         ${r.info?`<aside class="info"><h3>a few notes</h3>${infoHTML(r.info)}</aside>`:''}
-        <section class="notes" aria-labelledby="notes-h"><h3 id="notes-h">Family notes &amp; photos</h3><div id="notes-box">${notesBoxHTML(r)}</div></section>
+        <section class="photos" id="photos-box" aria-label="Family photos">${photosBoxHTML(r)}</section><section class="notes" aria-labelledby="notes-h"><h3 id="notes-h">Family notes</h3><div id="notes-box">${notesBoxHTML(r)}</div></section>
       </div>
     </div>`;
 
@@ -1585,7 +1677,8 @@ function renderRecipe(id){
     if (origOpen) $('#orig').scrollIntoView({block:'nearest', behavior:'smooth'});
   };
   if (canOrig){ $('#orig-btn').addEventListener('click', toggleOrig); $('#orig-close').addEventListener('click', toggleOrig); }
-  el.onsubmit = onNoteSubmit;
+  el.onsubmit = e=>{ if (e.target.closest('#photo-form')) return onPhotoSubmit(e); return onNoteSubmit(e); };
+  el.onclick = onPhotoClick;
   document.title = r.name+' | Draper & Willis Family Recipes';
   Music.forRecipe(r);
 }
@@ -2941,7 +3034,7 @@ async function init(){
   API.load().then(()=>{
     const h = location.hash||'#/';
     const m = h.match(/^#\/recipe\/(.+)$/);
-    if (m){ const r = RECIPES.find(x=>x.id===decodeURIComponent(m[1])); if (r && !$('#note-form textarea:focus')) renderNotesBox(r); }
+    if (m){ const r = RECIPES.find(x=>x.id===decodeURIComponent(m[1])); if (r && !$('#note-form textarea:focus')){ renderNotesBox(r); const pf = $('#photo-form'); if (!pf || pf.hidden) renderPhotosBox(r); } }
     else if (h.startsWith('#/add')) renderAdd();
   });
 }
