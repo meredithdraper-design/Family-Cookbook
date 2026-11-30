@@ -25,7 +25,7 @@
 <meta name="description" content="Draper & Willis family recipes. Made with love, shared with joy, savored together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&family=Graduate&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -570,6 +570,141 @@ body.is-home .home-bottom{display:none}
   .slist h3{break-after:avoid}
   .slist li.done label{text-decoration:none;color:#000}
 }
+/* =====================================================================
+   GAME DAY (Auburn) section. Everything below only shows on Game Day pages,
+   on Game Day badges, and on the Game Day button on the home page.
+   ===================================================================== */
+:root{
+  --gd-navy:#0C2340;--gd-navy-deep:#06162b;--gd-orange:#E87722;--gd-orange-ink:#A84B07;
+  --gd-cream:#FBF7EF;--gd-sky:#c9d6e8;--gd-slate:#3d4f68;
+  --gd-face:'Graduate','Rockwell','Roboto Slab',Georgia,serif;
+}
+.paw{display:block;flex:none}
+
+/* Home page button */
+.gd-entry{display:flex;justify-content:center;margin:clamp(24px,3.8vw,36px) 0 clamp(2px,1vw,8px)}
+.gd-btn{
+  display:inline-flex;align-items:center;gap:14px;text-decoration:none;
+  font-family:var(--gd-face);font-weight:400;font-size:clamp(1.05rem,2.9vw,1.4rem);letter-spacing:.04em;line-height:1.1;
+  color:#fff;background:var(--gd-navy);border:2px solid var(--gd-navy);
+  padding:.75rem clamp(1rem,3vw,1.7rem);min-height:3.5rem;
+  box-shadow:inset 0 0 0 3px var(--gd-navy),inset 0 0 0 5px var(--gd-orange);
+  transition:background-color .15s;
+}
+.gd-btn .paw{width:1.4em;height:1.4em;color:var(--gd-orange)}
+.gd-btn .paw.flip{transform:scaleX(-1)}
+.gd-btn:hover{background:var(--gd-navy-deep)}
+.gd-btn:focus-visible{outline-color:var(--gd-orange)}
+
+/* Game Day badge on regular cards and recipe pages */
+.gd-tag{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:4px;
+  font-family:var(--gd-face);font-size:.8rem;letter-spacing:.03em;line-height:1.5;
+  color:#fff;background:var(--gd-navy);padding:.08rem .65rem .08rem .45rem;border-radius:999px;
+}
+.gd-tag .paw{width:1.15em;height:1.15em;color:var(--gd-orange)}
+.recipe-head .gd-line{margin:12px 0 0}
+.recipe-head .gd-line .gd-tag{font-size:.95rem;padding:.25rem .95rem .25rem .7rem;text-decoration:none;margin:0}
+.recipe-head .gd-line a.gd-tag:hover{background:var(--gd-navy-deep);box-shadow:inset 0 0 0 2px var(--gd-orange)}
+
+/* The Game Day look */
+.gd-nav{display:none}
+body.gd{
+  color:#fff;background-color:var(--gd-navy);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(232,119,34,.06) 0 2px,transparent 2px 48px),
+    repeating-linear-gradient(0deg,rgba(232,119,34,.06) 0 2px,transparent 2px 48px),
+    radial-gradient(ellipse 120% 100% at 50% 0,#173a66 0,var(--gd-navy) 45%,var(--gd-navy-deep) 100%);
+  background-size:auto,auto,100% max(100%,100vh);background-repeat:repeat,repeat,no-repeat;background-blend-mode:normal;
+  background-color:var(--gd-navy-deep);
+}
+body.gd .frame::before,body.gd .frame::after,body.gd .sheet::before,body.gd .sheet::after,
+body.gd .deco,body.gd .masthead,body.gd .tabs,body.gd .closing,body.gd .home-bottom,body.gd .topbar .home-btn,body.gd #view-recipe .back{display:none!important}
+body.gd :focus-visible{outline-color:var(--gd-orange)}
+body.gd .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 clamp(16px,3vw,28px)}
+body.gd .gd-nav{display:flex;gap:8px;flex-wrap:wrap}
+.gd-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:2.6rem;padding:.4rem 1rem;text-decoration:none;
+  font-family:var(--gd-face);font-size:.92rem;letter-spacing:.03em;color:#fff;border:1.5px solid rgba(255,255,255,.75);
+  transition:background-color .15s,color .15s;
+}
+.gd-link:hover{background:#fff;color:var(--gd-navy)}
+.gd-link.go{background:var(--gd-orange);border-color:var(--gd-orange);color:var(--gd-navy)}
+.gd-link.go:hover{background:#fff;border-color:#fff}
+body.gd .toolbar button{color:#fff;background:transparent;border-color:rgba(255,255,255,.75)}
+body.gd .toolbar button:hover{background:#fff;color:var(--gd-navy)}
+body.gd .toolbar button:disabled{background:transparent;color:#fff}
+body.gd #status:not(.error){display:none}
+
+/* Game Day home */
+.gd-hub{text-align:center}
+.gd-cover{margin:0 auto;max-width:min(100%,560px)}
+.gd-cover img,.gd-tile img,.gd-sec-art img{display:block;width:100%;height:auto;aspect-ratio:1102/1427;border:3px solid #fff;background:var(--gd-navy-deep)}
+.gd-cover img{box-shadow:0 22px 46px -20px rgba(0,0,0,.85)}
+.gd-total{font-family:var(--gd-face);color:var(--gd-sky);margin:16px 0 clamp(26px,4.5vw,44px);font-size:1.02rem;letter-spacing:.04em}
+.gd-tiles{display:grid;gap:clamp(20px,3vw,32px);grid-template-columns:minmax(0,1fr);max-width:480px;margin:0 auto}
+.gd-tile{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#fff}
+.gd-tile img{transition:border-color .15s}
+.gd-tile:hover img,.gd-tile:focus-visible img{border-color:var(--gd-orange)}
+.gd-tile .n{font-family:var(--gd-face);font-size:1.05rem;letter-spacing:.04em}
+@media (min-width:640px){
+  .gd-tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px}
+  .gd-tile{grid-column:span 2}
+  .gd-tile:last-child:nth-child(odd){grid-column:2 / span 2}
+}
+@media (min-width:1040px){
+  .gd-tiles{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1200px}
+  .gd-tile,.gd-tile:last-child:nth-child(odd){grid-column:span 2}
+  .gd-tile:nth-child(4):nth-last-child(2){grid-column:2 / span 2}
+}
+.gd-foot{text-align:center;margin-top:clamp(34px,5vw,56px)}
+
+/* Game Day section page */
+.gd-section{display:grid;gap:clamp(22px,4vw,48px);align-items:start;max-width:1200px;margin:0 auto}
+.gd-sec-art{max-width:460px;width:100%;margin:0 auto}
+@media (min-width:880px){
+  .gd-section{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+  .gd-sec-art{position:sticky;top:20px}
+}
+.gd-sec-count{font-family:var(--gd-face);color:var(--gd-sky);font-size:1.02rem;letter-spacing:.04em;margin:0 0 14px}
+.gd-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.gd-card{
+  display:flex;flex-direction:column;gap:4px;text-decoration:none;
+  background:var(--gd-cream);color:var(--gd-navy);padding:16px 18px 14px 20px;border-left:7px solid var(--gd-orange);
+  transition:background-color .15s;
+}
+.gd-card:hover{background:#fff}
+.gd-card h3{font-family:var(--gd-face);font-weight:400;font-size:1.22rem;line-height:1.22;margin:0}
+.gd-card .from{font-family:var(--script);font-size:1.6rem;line-height:1;color:var(--gd-orange-ink)}
+.gd-card .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:auto;padding-top:6px;font-size:1rem;color:var(--gd-slate)}
+.gd-empty{color:var(--gd-sky);font-size:1.15rem;margin:6px 0 0}
+
+/* A Game Day recipe page: the regular recipe on a cream game-day card */
+body.gd #view-recipe{
+  --ink:var(--gd-navy);--ink-soft:var(--gd-slate);--olive:var(--gd-orange);--olive-deep:var(--gd-orange-ink);--amber:var(--gd-orange-ink);
+  --rule:rgba(12,35,64,.28);--card:#fff;--paper-light:#fff;--paper-deep:#f1e8d8;--display:var(--gd-face);
+  color:var(--gd-navy);background:var(--gd-cream);max-width:1200px;margin:0 auto;font-synthesis:none;
+  padding:clamp(20px,4vw,46px) clamp(14px,4vw,50px);border-top:8px solid var(--gd-orange);
+  box-shadow:0 26px 54px -26px rgba(0,0,0,.75);
+}
+body.gd #view-recipe :is(.info,.notice,.note-form,.photo-form,input,textarea,select){background-image:none}
+
+/* "Tap to play" invitation, shown only when the browser is waiting for a first tap */
+.gd-play{
+  position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;
+  font-family:var(--gd-face);font-size:1rem;letter-spacing:.03em;color:var(--gd-navy);
+  background:var(--gd-orange);border:2px solid #fff;border-radius:999px;padding:.7rem 1.4rem .7rem 1.1rem;min-height:3rem;
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.7);
+}
+.gd-play .paw{width:1.4em;height:1.4em;color:var(--gd-navy)}
+.gd-play:hover{background:#fff}
+
+@media print{
+  body.gd{background:#fff;color:#000}
+  body.gd #view-recipe{background:none;border:0;box-shadow:none;padding:0;color:#000;max-width:none}
+  .gd-play,.gd-nav,.gd-entry,.gd-line{display:none!important}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -600,6 +735,7 @@ body.is-home .home-bottom{display:none}
       </g>
     </symbol>
     <symbol id="heart-sym" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 16 2 12.3 2 8.6 2 5.9 4 4 6.5 4c2.2 0 4.1 1.4 5.5 3.6C13.400 5.400 15.300 4 17.500 4 20 4 22 5.900 22 8.600 22 12.300 19 16 12 21z"/></symbol>
+    <symbol id="paw-sym" viewBox="0 0 24 24"><g fill="currentColor"><path d="M12 11.2c-2.6 0-6.4 3.6-6.4 6.5 0 1.900 1.300 2.800 2.900 2.800 1.300 0 2.200-.7 3.500-.7s2.200.7 3.500.7c1.600 0 2.900-.9 2.900-2.800 0-2.900-3.800-6.500-6.400-6.500z"/><ellipse cx="4.6" cy="10.3" rx="2.05" ry="2.6" transform="rotate(-22 4.6 10.3)"/><ellipse cx="8.9" cy="5.9" rx="2.2" ry="2.85" transform="rotate(-8 8.9 5.9)"/><ellipse cx="15.1" cy="5.9" rx="2.2" ry="2.85" transform="rotate(8 15.1 5.9)"/><ellipse cx="19.4" cy="10.3" rx="2.05" ry="2.6" transform="rotate(22 19.4 10.3)"/></g></symbol>
   </defs>
 </svg>
 
@@ -614,6 +750,7 @@ body.is-home .home-bottom{display:none}
   </div>
 
   <div class="topbar no-print">
+    <nav class="gd-nav" id="gd-nav" aria-label="Game Day"></nav>
     <a class="home-btn" href="#/" aria-label="Return to the home page">
       <svg class="rs" viewBox="0 0 120 36" aria-hidden="true"><use href="#rosemary-sym"/></svg>
       <span>Return Home</span>
@@ -674,6 +811,13 @@ body.is-home .home-bottom{display:none}
     <div class="surprise no-print">
       <button class="btn" id="surprise" type="button">Surprise me</button>
       <button class="btn" id="surprise-kitchen" type="button" hidden>Surprise me from my kitchen</button>
+    </div>
+    <div class="gd-entry no-print">
+      <a class="gd-btn" id="gd-btn" href="#/gameday">
+        <svg class="paw" aria-hidden="true"><use href="#paw-sym"/></svg>
+        <span>Game Day Recipes</span>
+        <svg class="paw flip" aria-hidden="true"><use href="#paw-sym"/></svg>
+      </a>
     </div>
 
 
@@ -761,6 +905,9 @@ body.is-home .home-bottom{display:none}
     </div>
   </main>
 
+  <!-- ====================== GAME DAY ====================== -->
+  <main id="view-gameday" hidden></main>
+
   <!-- ====================== RECIPE ====================== -->
   <main id="view-recipe" hidden></main>
 
@@ -783,6 +930,8 @@ body.is-home .home-bottom{display:none}
 </div>
 </div>
 
+<button type="button" class="gd-play no-print" id="gd-play" hidden><svg class="paw" aria-hidden="true"><use href="#paw-sym"/></svg>Tap to play the fight song</button>
+
 <script>
 /* =====================================================================
    SETTINGS: paste your published Google Sheet link between the quotes.
@@ -804,6 +953,32 @@ const CONFIG = {
      seconds: how long each tune plays before it fades out.
      The ?v=2 after a file name makes browsers fetch the newest copy. If you ever replace a recording, change it to ?v=3, and so on. */
   MUSIC: {greek:'', italian:'', texmex:'audio/mariachi.mp3?v=2', holiday:'', volume:0.15, seconds:16}
+};
+
+/* =====================================================================
+   GAME DAY (Auburn) settings
+   A recipe joins Game Day when its "Game Day" column in the sheet says Yes.
+   It lands in a section based on its category (see cats below). To choose the
+   section yourself, type the section instead of Yes, for example: Drinks,
+   Desserts, Appetizers, Main Dishes, or Sides.
+   volume: 1 plays the recording exactly as it was recorded (about as loud as the
+   Tex-Mex music). 1.5 or 2 makes it louder; 0.5 makes it softer.
+   ===================================================================== */
+const GAMEDAY = {
+  audio:'audio/war-eagle.m4a?v=1', audioBackup:'audio/war-eagle.mp3?v=1', volume:1,
+  cover:'images/gameday/cover',
+  sections:[
+    {key:'appetizers', title:'Starting Lineup', name:'Appetizers & Game-Day Snacks', img:'images/gameday/appetizers',
+     cats:['Appetizers Snacks & Dips'], words:['appetizer','appetizers','snack','snacks','dip','dips','starting lineup']},
+    {key:'mains', title:'The Main Event', name:'Main Dishes', img:'images/gameday/mains',
+     cats:['Main Dishes','Soups Stews & Chilis','Breakfast & Brunch'], words:['main','mains','main dish','main dishes','entree','entrees','soup','soups','chili','main event','the main event']},
+    {key:'sides', title:'Tiger Traditions', name:'Sides & Breads', img:'images/gameday/sides',
+     cats:['Sides Vegetables & Salads','Breads Pastries & Doughs'], words:['side','sides','bread','breads','salad','salads','sides & breads','sides and breads','tiger traditions']},
+    {key:'desserts', title:'Sweet Victory', name:'Desserts', img:'images/gameday/desserts',
+     cats:['Desserts & Sweet Treats'], words:['dessert','desserts','sweet','sweets','sweet treats','sweet victory']},
+    {key:'drinks', title:'Auburn Refreshments', name:'Drinks', img:'images/gameday/drinks',
+     cats:[], words:['drink','drinks','beverage','beverages','refreshment','refreshments','auburn refreshments']}
+  ]
 };
 
 /* Recipe categories, in binder order. Edit the taglines freely. */
@@ -978,7 +1153,8 @@ const ALIASES = {
   showOriginal:['showoriginal','originalcard'],
   favorite:['familyfavorite','favorite','favorites','favourite'],
   rid:['recipeid','id'],
-  status:['status']
+  status:['status'],
+  gameday:['gameday','gamedayrecipe','gamedaysection','auburn','auburngameday']
 };
 
 function fromRows(rows){
@@ -998,7 +1174,8 @@ function fromRows(rows){
       info:get(r,'info'), pdf:get(r,'pdf'),
       occasion:get(r,'occasion'), dietary:get(r,'dietary'), showOriginal:strip(get(r,'showOriginal')),
       rid:get(r,'rid'), unchecked:status.startsWith('published'),
-      fav:/^(true|yes|y|x|1|\u2713|\u2714|checked)$/i.test(get(r,'favorite'))
+      fav:/^(true|yes|y|x|1|\u2713|\u2714|checked)$/i.test(get(r,'favorite')),
+      gameday:get(r,'gameday')
     });
   }
   return out;
@@ -1015,18 +1192,20 @@ function prepare(raw){
     const dirText = r.directions.join(' ');
     const dietText = [...dietSet(r,ingText)].map(k=>DIET_LABELS[k]||k).join(' ')+' '+(r.dietary||'');
     const norm = s => strip(s).replace(/[^a-z0-9\s]/g,' ');
+    const gd = gdSectionOf(r), gs = gd && GAMEDAY.sections.find(x=>x.key===gd);
+    const gdText = gs ? ' game day gameday auburn tigers war eagle '+gs.title+' '+gs.name : '';
     return Object.assign({}, r, {
-      id, themes, tagList:tags, ings, occasions:list(r.occasion), mins:totalMins(r), dietSet:dietSet(r,ingText), dietAuto:!dietItems(r.dietary).length,
+      id, gd, themes, tagList:tags, ings, occasions:list(r.occasion), mins:totalMins(r), dietSet:dietSet(r,ingText), dietAuto:!dietItems(r.dietary).length,
       _words:{},
       hay:{
         name:norm(r.name),
         section:norm(r.category+(r.fav?' '+FAV_CATEGORY+' favorite':'')),
         contributor:norm(r.contributor),
         contribc:norm(r.contributor).replace(/\s+/g,''),
-        theme:norm(themes.concat(tags, list(r.occasion)).join(' ')+' '+dietText),
+        theme:norm(themes.concat(tags, list(r.occasion)).join(' ')+' '+dietText+gdText),
         ingredient:norm(ingText),
         body:norm(dirText+' '+r.info),
-        all:norm([r.name,r.category,(r.fav?'family favorite '+FAV_CATEGORY:''),r.theme,r.occasion,r.tags,dietText,r.contributor,r.servings,r.prep,r.cook,ingText,dirText,r.info].join(' '))
+        all:norm([r.name,r.category,(r.fav?'family favorite '+FAV_CATEGORY:''),r.theme,r.occasion,r.tags,dietText,r.contributor,r.servings,r.prep,r.cook,ingText,dirText,r.info].join(' ')+gdText)
       }
     });
   });
@@ -1180,6 +1359,7 @@ function renderPills(){
   const active = anyActive();
   $('#cat-pills').hidden = !active;
   $('#tiles-block').hidden = !!active;
+  const gde = $('.gd-entry'); if (gde) gde.hidden = !!active;
   $('#cat-pills').innerHTML = CATEGORIES.map(c=>`<button class="chip" data-cat="${esc(c.name)}" aria-pressed="${strip(c.name)===strip(state.cat)}">${esc(c.name)}</button>`).join('');
 }
 
@@ -1259,6 +1439,7 @@ function cardHTML(r){
     <span class="cat">${esc(r.category||'Recipe')}</span>
     <h3>${esc(r.name)}</h3>
     ${r.contributor?`<span class="from">from ${esc(r.contributor)}</span>`:''}
+    ${r.gd?GD_TAG:''}
     ${r.themes.length?`<span class="themes">${r.themes.map(t=>`<span class="chip static small">${esc(t)}</span>`).join('')}</span>`:''}
     ${meta?`<span class="meta">${meta}</span>`:''}
   </a>`;
@@ -1624,7 +1805,7 @@ function renderRecipe(id){
     <header class="recipe-head">
       <p class="cat">${esc(r.category||'Recipe')}</p>
       ${r.fav?'<p class="fav-line"><span class="h">&hearts;</span> A Family Favorite <span class="h">&hearts;</span></p>':''}
-      <h2>${esc(r.name)}</h2>
+      <h2>${esc(r.name)}</h2>${r.gd && !gdRoute() ? gdLineHTML(r) : ''}
       ${r.contributor?`<p class="from">from ${String(r.contributor).split(/([;,]|\band\b)/i).map(part=>/^([;,]|and)$/i.test(part)?(part.trim()===','||part.trim()===';'?', ':' and '):`<a class="contrib-link" href="#/" data-contrib="${esc(part.trim())}">${esc(part.trim())}</a>`).join('')}</p>`:''}
       ${r.themes.length?`<div class="chips">${r.themes.map(t=>`<span class="chip static small">${esc(t)}</span>`).join('')}</div>`:''}
       ${dietChipsHTML(r)}
@@ -1680,7 +1861,7 @@ function renderRecipe(id){
   el.onsubmit = e=>{ if (e.target.closest('#photo-form')) return onPhotoSubmit(e); return onNoteSubmit(e); };
   el.onclick = onPhotoClick;
   document.title = r.name+' | Draper & Willis Family Recipes';
-  Music.forRecipe(r);
+  if (!gdRoute()) Music.forRecipe(r);
 }
 
 /* ---------------------------------------------------------------------
@@ -2952,18 +3133,204 @@ const Music = (()=>{
 /*MUSIC-END*/
 
 /* ---------------------------------------------------------------------
+   GAME DAY (Auburn)
+   --------------------------------------------------------------------- */
+const PAW = cls => `<svg class="paw${cls?' '+cls:''}" aria-hidden="true"><use href="#paw-sym"/></svg>`;
+const GD_TAG = `<span class="gd-tag">${PAW()}Game Day</span>`;
+const GD_YES = /^(true|yes|y|x|1|\u2713|\u2714|checked|auburn|game ?day|war eagle)$/i;
+const GD_DRINK = /\b(drinks?|beverages?|punch|lemonade|limeade|tea|cider|smoothies?|milkshakes?|shakes?|cocktails?|mocktails?|sangria|margaritas?|cocoa|hot chocolate|eggnog|nog|spritzers?|slush(?:y|ies)?|coffee|lattes?|bloody mary|mimosas?)\b/;
+const GD_NOT_DRINK = /\b(cakes?|cupcakes?|cookies?|pies?|bars?|breads?|muffins?|dips?|chicken|tarts?|brownies?|puddings?|fudge|cand(?:y|ies)|sandwich(?:es)?|rub|marinade|glazed?|sauce|biscuits?|scones?|ice cream|truffles?|balls?)\b/;
+function gdSectionOf(r){
+  const raw = String(r.gameday||'').trim();
+  if (!raw || /^(no|n|false|0|-)$/i.test(raw)) return '';
+  const v = strip(raw).replace(/\s+/g,' ').trim();
+  if (!GD_YES.test(raw)){
+    const pick = GAMEDAY.sections.find(s=>s.words.includes(v) || strip(s.name)===v || strip(s.title)===v);
+    if (pick) return pick.key;
+  }
+  const nm = strip(r.name).replace(/[^a-z\s]/g,' ');
+  const tagged = strip([r.theme,r.tags].join(' ')).replace(/[^a-z\s]/g,' ');
+  if ((GD_DRINK.test(nm) && !GD_NOT_DRINK.test(nm)) || /\b(drinks?|beverages?)\b/.test(tagged)) return 'drinks';
+  const byCat = GAMEDAY.sections.find(s=>s.cats.some(c=>strip(c)===strip(r.category)));
+  return byCat ? byCat.key : 'mains';
+}
+function gdRoute(h){ return (h===undefined ? (location.hash||'#/') : h).startsWith('#/gameday'); }
+function gdSection(key){ return GAMEDAY.sections.find(s=>s.key===key); }
+function gdLineHTML(r){
+  const s = gdSection(r.gd);
+  return `<p class="gd-line no-print"><a class="gd-tag" href="#/gameday/s/${s.key}" title="See it in the Game Day section">${PAW()}Game Day recipe</a></p>`;
+}
+function gdImg(base, alt, sizes, eager){
+  return `<img src="${base}-600.jpg" srcset="${base}-600.jpg 600w, ${base}.jpg 1102w" sizes="${sizes}" width="1102" height="1427" ${eager?'fetchpriority="high"':'loading="lazy"'} alt="${esc(alt)}">`;
+}
+function gdCardHTML(r){
+  const shortTime = t => String(t).split(/\s*\(|,\s*(?:plus|or)\b|\s+plus\s+/i)[0].trim();
+  const serv = r.servings ? servLabel(r.servings)+' '+(isCount(r.servings) ? String(r.servings).replace(/^About\b/,'about') : r.servings) : '';
+  const meta = [serv, r.prep&&('Prep '+shortTime(r.prep)), r.cook&&('Cook '+shortTime(r.cook))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  return `<a class="gd-card" href="#/gameday/recipe/${esc(r.id)}">
+    <h3>${esc(r.name)}</h3>
+    ${r.contributor?`<span class="from">from ${esc(r.contributor)}</span>`:''}
+    ${meta?`<span class="meta">${meta}</span>`:''}
+  </a>`;
+}
+function renderGameDay(h){
+  const el = $('#view-gameday');
+  const sm = h.match(/^#\/gameday\/s\/([a-z]+)/);
+  const sec = sm && gdSection(sm[1]);
+  const all = RECIPES.filter(r=>r.gd);
+  const back = `<div class="gd-foot"><a class="gd-link" href="#/">&larr; Back to the family cookbook</a></div>`;
+  if (sec){
+    const list = all.filter(r=>r.gd===sec.key).sort((a,b)=>a.name.localeCompare(b.name));
+    el.innerHTML = `<div class="gd-section">
+      <div class="gd-sec-art">${gdImg(sec.img, sec.title+': '+sec.name, '(min-width:880px) 380px, (min-width:520px) 460px, 92vw', true)}</div>
+      <div class="gd-sec-body">
+        <h2 class="visually-hidden">${esc(sec.title)}: ${esc(sec.name)}</h2>
+        <p class="gd-sec-count">${plural(list.length,'recipe')}</p>
+        ${list.length ? `<div class="gd-cards">${list.map(gdCardHTML).join('')}</div>` : `<p class="gd-empty">No ${esc(sec.name.toLowerCase())} here yet.</p>`}
+      </div>
+    </div>`;
+    document.title = sec.title+' | Game Day | Draper & Willis Family Recipes';
+  } else {
+    el.innerHTML = `<div class="gd-hub">
+      <h2 class="visually-hidden">Draper Family Game Day Recipes</h2>
+      <div class="gd-cover">${gdImg(GAMEDAY.cover, 'Auburn Tigers Gameday Recipes: Draper Family Recipes. War Eagle!', '(min-width:620px) 560px, 92vw', true)}</div>
+      <p class="gd-total">${plural(all.length,'game day recipe')}</p>
+      <div class="gd-tiles">${GAMEDAY.sections.map(s=>{
+        const n = all.filter(r=>r.gd===s.key).length;
+        return `<a class="gd-tile" href="#/gameday/s/${s.key}" aria-label="${esc(s.title)}: ${esc(s.name)}, ${plural(n,'recipe')}">${gdImg(s.img, s.title+': '+s.name, '(min-width:1040px) 380px, (min-width:640px) 45vw, 92vw')}<span class="n">${plural(n,'recipe')}</span></a>`;
+      }).join('')}</div>
+      ${back}
+    </div>`;
+    document.title = 'Game Day | Draper & Willis Family Recipes';
+  }
+}
+function renderGdNav(h, recipe){
+  const nav = $('#gd-nav'); if (!nav) return;
+  if (!gdRoute(h)){ nav.innerHTML = ''; return; }
+  const home = `<a class="gd-link" href="#/">Family cookbook</a>`;
+  const sm = h.match(/^#\/gameday\/s\/([a-z]+)/);
+  if (recipe){
+    const s = gdSection(recipe.gd);
+    nav.innerHTML = (s ? `<a class="gd-link go" href="#/gameday/s/${s.key}">&larr; ${esc(s.title)}</a>` : '')+`<a class="gd-link" href="#/gameday">Game Day</a>`+home;
+  } else if (sm){
+    nav.innerHTML = `<a class="gd-link go" href="#/gameday">&larr; Game Day</a>`+home;
+  } else {
+    nav.innerHTML = `<a class="gd-link" href="#/">&larr; Family cookbook</a>`;
+  }
+}
+
+/* The fight song. Loops on the Game Day pages; plays once, start to finish, each time a
+   Game Day recipe is opened from Game Day. It never plays anywhere else on the site.
+   Browsers allow sound only after a first tap or click on the site. Arriving from the
+   home page button counts, so it starts right away; if someone opens a Game Day link
+   directly, a "Tap to play" button appears and any tap starts the music. */
+const GameDayMusic = (()=>{
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, buf = null, loading = null, enabled = true, want = null, token = 0, doneToken = -1;
+  let cur = null, gapTimer = 0, promptTimer = 0, tag = null;
+  const vol = ()=> (typeof GAMEDAY.volume==='number' ? Math.max(0, GAMEDAY.volume) : 1);
+  function ensureCtx(){
+    if (ctx || !AC) return ctx;
+    try{ ctx = new AC(); ctx.onstatechange = ()=>{ if (ctx.state==='running') hidePrompt(); }; }catch(e){ ctx = null; }
+    return ctx;
+  }
+  function load(){
+    if (buf) return Promise.resolve(buf);
+    if (loading) return loading;
+    const c = ensureCtx(); if (!c) return Promise.reject(new Error('no audio'));
+    const dec = url => fetch(url).then(r=>{ if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(ab=>new Promise((res,rej)=>c.decodeAudioData(ab,res,rej)));
+    loading = dec(GAMEDAY.audio).catch(()=>dec(GAMEDAY.audioBackup)).then(b=>(buf=b)).catch(e=>{ loading = null; throw e; });
+    return loading;
+  }
+  function session(on){ try{ if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; }catch(e){} }
+  function hidePrompt(){ clearTimeout(promptTimer); const b = $('#gd-play'); if (b) b.hidden = true; }
+  function promptSoon(){
+    clearTimeout(promptTimer);
+    promptTimer = setTimeout(()=>{ const b = $('#gd-play'); if (b && enabled && want && !cur && !(tag && !tag.paused) && !(want==='once' && doneToken===token)) b.hidden = false; }, 700);
+  }
+  function stopNow(slow){
+    clearTimeout(gapTimer);
+    if (cur){
+      const p = cur; cur = null; p.src.onended = null;
+      try{ const t = ctx.currentTime, g = p.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t+(slow?0.7:0.08)); p.src.stop(t+(slow?0.75:0.1)); }catch(e){}
+    }
+    if (tag){ try{ tag.pause(); }catch(e){} tag = null; }
+  }
+  function startPass(mode, my){
+    const c = ctx, src = c.createBufferSource(), g = c.createGain();
+    const t = c.currentTime+0.03, d = buf.duration, v = vol();
+    src.buffer = buf;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+0.03);   // tiny fades only to avoid clicks
+    g.gain.setValueAtTime(v, t+d-0.06); g.gain.linearRampToValueAtTime(0, t+d);
+    src.connect(g); g.connect(c.destination); src.start(t);
+    const me = {src, g, mode}; cur = me; hidePrompt(); session(true);
+    src.onended = ()=>{
+      if (cur!==me) return; cur = null;
+      if (mode==='once'){ doneToken = my; return; }
+      if (want==='loop') gapTimer = setTimeout(()=>{ if (want==='loop' && !cur) go(); }, 900);
+    };
+  }
+  function playTag(){              // backup for browsers without Web Audio
+    if (tag || !want) return;
+    const my = token, a = new Audio(GAMEDAY.audio); tag = a; a.loop = want==='loop'; a.volume = Math.min(1, vol());
+    a.addEventListener('ended', ()=>{ if (tag===a && want==='once') doneToken = my; });
+    a.play().then(hidePrompt).catch(()=>{ if (tag===a) tag = null; promptSoon(); });
+  }
+  function go(){
+    if (!enabled || !want || cur) return;
+    if (want==='once' && doneToken===token) return;
+    const c = ensureCtx(); if (!c) return playTag();
+    const my = token, mode = want;
+    const begin = ()=>{ if (my!==token || cur || !enabled || c.state!=='running') return; startPass(mode, my); };
+    if (c.state!=='running'){ promptSoon(); c.resume().then(()=>load().then(begin)).catch(()=>{}); return; }
+    load().then(begin).catch(()=>playTag());
+  }
+  return {
+    want(mode){
+      if (mode==='loop' && want==='loop'){ go(); return; }   // moving between Game Day pages: keep the song going
+      want = mode || null; token++;
+      stopNow(!mode);
+      if (!mode){ hidePrompt(); session(false); return; }
+      go();
+    },
+    unlock(){                      // called on every tap, click, or key press
+      if (!enabled) return;
+      const c = ensureCtx(); if (!c) return;
+      if (c.state!=='running'){
+        c.resume().then(()=>{ if (want) go(); }).catch(()=>{});
+        try{ const b = c.createBuffer(1,1,c.sampleRate), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); }catch(e){}
+      } else if (want) go();
+    },
+    preload(){ if (enabled) load().catch(()=>{}); },
+    setEnabled(on){ enabled = !!on; if (!enabled){ stopNow(true); hidePrompt(); } else if (want){ token++; go(); } },
+    pause(){ if (ctx && ctx.state==='running' && (cur || want)) ctx.suspend().catch(()=>{}); if (tag) tag.pause(); },
+    resume(){ if (!want || !enabled) return; if (ctx) ctx.resume().catch(()=>{}); if (tag) tag.play().catch(()=>{}); },
+    debug(){ return {want, playing: !!cur, mode: cur && cur.mode, ctx: ctx && ctx.state, loaded: !!buf, token, doneToken}; }
+  };
+})();
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) GameDayMusic.pause(); else GameDayMusic.resume(); });
+
+/* ---------------------------------------------------------------------
    Router
    --------------------------------------------------------------------- */
 function route(){
   const h = location.hash || '#/';
-  const views = {browse:$('#view-browse'), kitchen:$('#view-kitchen'), menu:$('#view-menu'), add:$('#view-add'), recipe:$('#view-recipe')};
+  const views = {browse:$('#view-browse'), kitchen:$('#view-kitchen'), menu:$('#view-menu'), add:$('#view-add'), recipe:$('#view-recipe'), gameday:$('#view-gameday')};
   Object.values(views).forEach(v=>v.hidden=true);
   document.title = 'Draper & Willis Family Recipes';
-  const m = h.match(/^#\/recipe\/(.+)$/);
-  if (!m) Music.leave();
+  const gd = gdRoute(h);
+  const m = h.match(/^#\/(?:gameday\/)?recipe\/(.+)$/);
+  if (!m || gd) Music.leave();
+  document.body.classList.toggle('gd', gd);
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', gd ? '#0C2340' : '#f0e0c0');
   let tab = '';
   if (m){
-    views.recipe.hidden=false; renderRecipe(decodeURIComponent(m[1]));
+    const rid = decodeURIComponent(m[1]);
+    views.recipe.hidden=false; renderRecipe(rid);
+    renderGdNav(h, RECIPES.find(x=>x.id===rid));
+  } else if (gd){
+    views.gameday.hidden=false; renderGameDay(h); renderGdNav(h);
   } else if (h.startsWith('#/add')){
     state.lastList='#/add'; views.add.hidden=false; renderAdd(); tab='add';
   } else if (h.startsWith('#/menu')){
@@ -2980,6 +3347,9 @@ function route(){
   if (tab==='add') $('#tab-add').setAttribute('aria-current','page'); else $('#tab-add').removeAttribute('aria-current');
   document.body.classList.toggle('is-home', tab==='browse');
   const st=$('#status'); st.style.display = m ? 'none' : '';
+  if (!gd) renderGdNav(h);
+  GameDayMusic.want(gd ? (m ? 'once' : 'loop') : null);
+  if (gd) GameDayMusic.preload();
   window.scrollTo(0,0);
 }
 
@@ -2990,13 +3360,15 @@ function showStatus(msg, isError){
 async function init(){
   setSize(parseInt(store.get('dw.size',0),10)||0);
   Music.setEnabled(store.get('dw.music', true) !== false);
+  GameDayMusic.setEnabled(Music.isEnabled());
   const syncMusicBtn = ()=>{ const b=$('#music-btn'), on=Music.isEnabled(); b.classList.toggle('off',!on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Recipe music is on. Press to turn it off.' : 'Recipe music is off. Press to turn it on.'); };
   syncMusicBtn();
   $('#music-btn').addEventListener('click', ()=>{
-    const on = !Music.isEnabled(); Music.setEnabled(on); store.set('dw.music', on); syncMusicBtn();
-    if (on){ Music.unlock(); const mm = location.hash.match(/^#\/recipe\/(.+)$/); if (mm){ const rr = RECIPES.find(x=>x.id===decodeURIComponent(mm[1])); if (rr){ Music.leave(); Music.forRecipe(rr); } } }
+    const on = !Music.isEnabled(); Music.setEnabled(on); GameDayMusic.setEnabled(on); store.set('dw.music', on); syncMusicBtn();
+    if (on){ Music.unlock(); GameDayMusic.unlock(); const mm = !gdRoute() && location.hash.match(/^#\/recipe\/(.+)$/); if (mm){ const rr = RECIPES.find(x=>x.id===decodeURIComponent(mm[1])); if (rr){ Music.leave(); Music.forRecipe(rr); } } }
   });
-  ['pointerdown','keydown','touchend'].forEach(ev=>window.addEventListener(ev, ()=>Music.unlock(), {passive:true}));
+  ['pointerdown','keydown','touchend'].forEach(ev=>window.addEventListener(ev, ()=>{ Music.unlock(); GameDayMusic.unlock(); }, {passive:true}));
+  ['pointerenter','touchstart','focus'].forEach(ev=>$('#gd-btn').addEventListener(ev, ()=>GameDayMusic.preload(), {passive:true, once:true}));
   pantry = store.get('dw.pantry', []);
   staples = store.get('dw.staples', true);
   menu = store.get('dw.menu', []).map(m=>({id:m.id, mult:m.mult||1, when:m.when||''}));
@@ -3033,7 +3405,7 @@ async function init(){
   route();
   API.load().then(()=>{
     const h = location.hash||'#/';
-    const m = h.match(/^#\/recipe\/(.+)$/);
+    const m = h.match(/^#\/(?:gameday\/)?recipe\/(.+)$/);
     if (m){ const r = RECIPES.find(x=>x.id===decodeURIComponent(m[1])); if (r && !$('#note-form textarea:focus')){ renderNotesBox(r); const pf = $('#photo-form'); if (!pf || pf.hidden) renderPhotosBox(r); } }
     else if (h.startsWith('#/add')) renderAdd();
   });
