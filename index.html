@@ -754,6 +754,20 @@ body.gd #view-browse .empty{color:var(--gd-sky)}
 .gd-card .from{font-family:var(--gd-script);font-size:1.5rem;line-height:1.1;color:var(--gd-orange-ink)}
 .gd-card .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:auto;padding-top:6px;font-size:1rem;color:var(--gd-slate)}
 
+/* Draft a Game Day lineup (Menu builder) */
+.gd-only{display:none!important}
+body.gd .gd-only{display:inline-flex!important}
+.gd-draft-row{text-align:center;margin:0 auto 22px;max-width:640px}
+.gd-draft{
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:3rem;padding:.6rem 1.4rem;
+  font-family:var(--gd-face);font-size:1.05rem;letter-spacing:.04em;color:#fff;background:var(--gd-navy);
+  border:2px solid var(--gd-navy);box-shadow:inset 0 0 0 3px var(--gd-navy),inset 0 0 0 5px var(--gd-orange);
+}
+.gd-draft .paw{width:1.3em;height:1.3em;color:var(--gd-orange)}
+.gd-draft:hover{background:var(--gd-navy-deep)}
+.gd-draft-note{margin:8px 0 0;font-size:1rem;color:var(--ink-soft)}
+.menu-item .gd-drafted{font-family:var(--gd-face);font-size:.78rem;color:var(--gd-orange-ink);margin-left:6px}
+
 /* A Game Day recipe page: the regular recipe on a cream game-day card */
 body.gd #view-recipe{
   --ink:var(--gd-navy);--ink-soft:var(--gd-slate);--olive:var(--gd-orange);--olive-deep:var(--gd-orange-ink);--amber:var(--gd-orange-ink);
@@ -895,6 +909,7 @@ body.gd #view-recipe :is(.info,.notice,.note-form,.photo-form,input,textarea,sel
     <div class="surprise no-print">
       <button class="btn" id="surprise" type="button">Surprise me</button>
       <button class="btn" id="surprise-kitchen" type="button" hidden>Surprise me from my kitchen</button>
+      <a class="btn gd-only" id="gd-draft-link" href="#/menu/draft">Draft a lineup</a>
     </div>
     <div class="gd-entry no-print">
       <a class="gd-btn" id="gd-btn" href="#/gameday">
@@ -962,6 +977,10 @@ body.gd #view-recipe :is(.info,.notice,.note-form,.photo-form,input,textarea,sel
     <div class="menu-wrap">
       <h2 class="sec">Menu builder</h2>
       <p class="sec-note">Choose the recipes you plan to cook, then turn them into one shopping list.</p>
+      <div class="gd-draft-row no-print" id="gd-draft-row" hidden>
+        <button class="gd-draft" id="gd-draft" type="button"><svg class="paw" aria-hidden="true"><use href="#paw-sym"/></svg><span>Draft a Game Day lineup</span></button>
+        <p class="gd-draft-note">One recipe from each Game Day section, added to your menu. Draft again for a new lineup.</p>
+      </div>
       <div class="picker no-print">
         <label class="visually-hidden" for="pick-q">Find a recipe to add</label>
         <input id="pick-q" type="search" placeholder="Find a recipe to add" autocomplete="off">
@@ -1049,9 +1068,11 @@ const CONFIG = {
    Desserts, Appetizers, Main Dishes, or Sides.
    volume: 1 plays the recording exactly as it was recorded (about as loud as the
    Tex-Mex music). 1.5 or 2 makes it louder; 0.5 makes it softer.
+   plays: how many times the fight song plays on the Game Day page before it stops.
+   (On a recipe opened from Game Day it always plays once.) The music button starts it again.
    ===================================================================== */
 const GAMEDAY = {
-  audio:'audio/war-eagle.m4a?v=1', audioBackup:'audio/war-eagle.mp3?v=1', volume:1,
+  audio:'audio/war-eagle.m4a?v=1', audioBackup:'audio/war-eagle.mp3?v=1', volume:1, plays:2,
   cover:'images/gameday/cover',
   sections:[
     {key:'appetizers', title:'Starting Lineup', name:'Appetizers & Game-Day Snacks', img:'images/gameday/appetizers',
@@ -2476,7 +2497,7 @@ function renderAisleOrder(){
 }
 
 function renderMenu(){
-  renderPicker();
+  renderPicker(); syncDraftRow();
   const entries = menuRecipes();
   const box = $('#menu-body');
   const saved = Object.keys(savedMenus).sort();
@@ -2610,6 +2631,7 @@ function planMsg(t, kind){ const el = $('#plan-msg'); if (el) setMsg(el, t, kind
 
 function wireMenu(){
   $('#pick-q').addEventListener('input', renderPicker);
+  $('#gd-draft').addEventListener('click', draftLineup);
   const root = $('#view-menu');
 
   root.addEventListener('click', e=>{
@@ -3297,6 +3319,34 @@ function renderGdArt(){
   if (!sec){ if (art.innerHTML) { art.innerHTML=''; art.dataset.key=''; } return; }
   if (art.dataset.key!==sec.key){ art.innerHTML = gdImg(sec.img, sec.title+': '+sec.name, '(min-width:880px) 360px, (min-width:480px) 420px, 92vw', true); art.dataset.key = sec.key; }
 }
+/* Draft a Game Day lineup: one random Game Day recipe from each section, added to the menu.
+   Drafting again swaps out the last lineup's picks and keeps everything else on the menu. */
+function draftLineup(){
+  const prev = new Set(store.get('dw.drafted', []));
+  const picks = [];
+  for (const sec of GAMEDAY.sections){
+    const pool = RECIPES.filter(r=>r.gd===sec.key);
+    if (!pool.length) continue;
+    const fresh = pool.filter(r=>!prev.has(r.id));
+    const from = fresh.length ? fresh : pool;
+    picks.push(from[Math.floor(Math.random()*from.length)]);
+  }
+  if (!picks.length){ planMsg('There are no Game Day recipes yet. Mark some in the Game Day column of the sheet.','error'); return; }
+  menu = menu.filter(m=>!prev.has(m.id));
+  for (const r of picks) if (!inMenu(r.id)) menu.push({id:r.id, mult:1, when:''});
+  store.set('dw.drafted', picks.map(r=>r.id));
+  if (!String(menuName||'').trim()) menuName = 'Game Day lineup';
+  saveMenu(); renderMenu();
+  const skipped = GAMEDAY.sections.length - picks.length;
+  planMsg('Drafted '+plural(picks.length,'recipe')+': '+picks.map(r=>r.name).join(', ')+'.'+(skipped?' Sections with no recipes yet were skipped.':''),'ok');
+}
+function syncDraftRow(){
+  const row = $('#gd-draft-row'); if (!row) return;
+  row.hidden = !RECIPES.some(r=>r.gd);
+  const drafted = store.get('dw.drafted', []).some(id=>inMenu(id));
+  $('#gd-draft span').textContent = drafted ? 'Draft a new lineup' : 'Draft a Game Day lineup';
+}
+
 function renderGdNav(h, recipe){
   const nav = $('#gd-nav'); if (!nav) return;
   if (!gdRoute(h)){ nav.innerHTML = ''; return; }
@@ -3320,7 +3370,8 @@ function renderGdNav(h, recipe){
 const GameDayMusic = (()=>{
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, buf = null, loading = null, enabled = true, want = null, token = 0, doneToken = -1;
-  let cur = null, gapTimer = 0, promptTimer = 0, tag = null;
+  let cur = null, gapTimer = 0, promptTimer = 0, tag = null, passes = 0, loopDone = false;
+  const maxPlays = ()=> Math.max(1, Math.round(GAMEDAY.plays || 2));
   const vol = ()=> (typeof GAMEDAY.volume==='number' ? Math.max(0, GAMEDAY.volume) : 1);
   function ensureCtx(){
     if (ctx || !AC) return ctx;
@@ -3340,7 +3391,7 @@ const GameDayMusic = (()=>{
   function hidePrompt(){ clearTimeout(promptTimer); const b = $('#gd-play'); if (b) b.hidden = true; }
   function promptSoon(){
     clearTimeout(promptTimer);
-    promptTimer = setTimeout(()=>{ const b = $('#gd-play'); if (b && enabled && want && !cur && !(tag && !tag.paused) && !(want==='once' && doneToken===token)) b.hidden = false; }, 700);
+    promptTimer = setTimeout(()=>{ const b = $('#gd-play'); if (b && enabled && want && !cur && !(tag && !tag.paused) && !(want==='once' && doneToken===token) && !(want==='loop' && loopDone)) b.hidden = false; }, 700);
   }
   function stopNow(slow){
     clearTimeout(gapTimer);
@@ -3361,6 +3412,7 @@ const GameDayMusic = (()=>{
     src.onended = ()=>{
       if (cur!==me) return; cur = null;
       if (mode==='once'){ doneToken = my; return; }
+      if (mode==='loop' && my===token){ passes++; if (passes >= maxPlays()){ loopDone = true; session(false); return; } }
       if (want==='loop') gapTimer = setTimeout(()=>{ if (want==='loop' && !cur) go(); }, 900);
     };
   }
@@ -3373,6 +3425,7 @@ const GameDayMusic = (()=>{
   function go(){
     if (!enabled || !want || cur) return;
     if (want==='once' && doneToken===token) return;
+    if (want==='loop' && loopDone) return;
     const c = ensureCtx(); if (!c) return playTag();
     const my = token, mode = want;
     const begin = ()=>{ if (my!==token || cur || !enabled || c.state!=='running') return; startPass(mode, my); };
@@ -3381,7 +3434,8 @@ const GameDayMusic = (()=>{
   }
   return {
     want(mode){
-      if (mode==='loop' && want==='loop'){ go(); return; }   // moving between Game Day pages: keep the song going
+      if (mode==='loop' && want==='loop'){ go(); return; }   // moving between Game Day pages: keep the song going (or stay quiet once it's done)
+      passes = 0; loopDone = false;
       want = mode || null; token++;
       stopNow(!mode);
       if (!mode){ hidePrompt(); session(false); return; }
@@ -3396,10 +3450,10 @@ const GameDayMusic = (()=>{
       } else if (want) go();
     },
     preload(){ if (enabled) load().catch(()=>{}); },
-    setEnabled(on){ enabled = !!on; if (!enabled){ stopNow(true); hidePrompt(); } else if (want){ token++; go(); } },
+    setEnabled(on){ enabled = !!on; if (!enabled){ stopNow(true); hidePrompt(); } else if (want){ token++; passes = 0; loopDone = false; go(); } },
     pause(){ if (ctx && ctx.state==='running' && (cur || want)) ctx.suspend().catch(()=>{}); if (tag) tag.pause(); },
     resume(){ if (!want || !enabled) return; if (ctx) ctx.resume().catch(()=>{}); if (tag) tag.play().catch(()=>{}); },
-    debug(){ return {want, playing: !!cur, mode: cur && cur.mode, ctx: ctx && ctx.state, loaded: !!buf, token, doneToken}; }
+    debug(){ return {want, playing: !!cur, mode: cur && cur.mode, passes, loopDone, ctx: ctx && ctx.state, loaded: !!buf, token, doneToken}; }
   };
 })();
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) GameDayMusic.pause(); else GameDayMusic.resume(); });
@@ -3433,6 +3487,7 @@ function route(){
   } else if (h.startsWith('#/menu')){
     incomingShare = parseShare(h);
     state.lastList='#/menu'; views.menu.hidden=false; renderMenu(); tab='menu';
+    if (h==='#/menu/draft'){ draftLineup(); history.replaceState(null,'','#/menu'); }
   } else if (h.startsWith('#/kitchen')){
     state.lastList='#/kitchen'; views.kitchen.hidden=false; renderKitchen(); tab='kitchen';
   } else {
