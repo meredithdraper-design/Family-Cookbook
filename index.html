@@ -575,8 +575,11 @@ body.is-home .home-bottom{display:none}
    on Game Day badges, and on the Game Day button on the home page.
    ===================================================================== */
 :root{
-  --gd-navy:#0C2340;--gd-navy-deep:#06162b;--gd-orange:#E87722;--gd-orange-ink:#A84B07;
-  --gd-cream:#FBF7EF;--gd-sky:#c9d6e8;--gd-slate:#3d4f68;
+  /* Official Auburn colors. Primary: Auburn Blue #0B2341 (web-accessible version), Auburn Orange #E87722.
+     Supporting: Bodda Getta Blue #0093D2, Samford Brick Orange #CC4E0B, Sunkissed Yellow #FFC044, Nova Brown #7A685B.
+     For the Auburn Athletics orange, change --gd-orange to #F26522. */
+  --gd-navy:#0B2341;--gd-navy-deep:#08182E;--gd-orange:#E87722;--gd-orange-ink:#CC4E0B;
+  --gd-blue:#0093D2;--gd-yellow:#FFC044;--gd-cream:#FFFFFF;--gd-sky:#FFC044;--gd-slate:#7A685B;
   --gd-face:'Graduate','Rockwell','Roboto Slab',Georgia,serif;
 }
 .paw{display:block;flex:none}
@@ -614,7 +617,7 @@ body.gd{
   background-image:
     repeating-linear-gradient(90deg,rgba(232,119,34,.06) 0 2px,transparent 2px 48px),
     repeating-linear-gradient(0deg,rgba(232,119,34,.06) 0 2px,transparent 2px 48px),
-    radial-gradient(ellipse 120% 100% at 50% 0,#173a66 0,var(--gd-navy) 45%,var(--gd-navy-deep) 100%);
+    radial-gradient(ellipse 120% 100% at 50% 0,#093C61 0,var(--gd-navy) 45%,var(--gd-navy-deep) 100%);
   background-size:auto,auto,100% max(100%,100vh);background-repeat:repeat,repeat,no-repeat;background-blend-mode:normal;
   background-color:var(--gd-navy-deep);
 }
@@ -656,7 +659,7 @@ body.gd #gd-sec-art:not([hidden]){display:block}
     radial-gradient(ellipse 26% 10% at 86% 82%,rgba(255,255,255,.88),rgba(255,255,255,0) 70%),
     radial-gradient(ellipse 14% 6% at 76% 75%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),
     radial-gradient(ellipse 18% 6% at 50% 92%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
-    linear-gradient(180deg,var(--gd-navy) 0,var(--gd-navy) 34%,#1d4f9c 62%,#3f83d6 86%,#6aa5e6 100%);
+    linear-gradient(180deg,var(--gd-navy) 0,var(--gd-navy) 34%,#056191 62%,#0093D2 86%,#4DB3E0 100%);
   border-bottom:6px solid var(--gd-orange);
 }
 .gd-hero p{margin:0}
@@ -683,9 +686,9 @@ body.gd #gd-sec-art:not([hidden]){display:block}
   padding:clamp(8px,1.6vw,14px) clamp(18px,4vw,40px);border-radius:6px;
   font-family:var(--gd-script);font-size:clamp(1.7rem,6vw,3rem);line-height:1.1;color:var(--gd-navy);
   background:
-    repeating-linear-gradient(178deg,rgba(120,62,18,.0) 0 9px,rgba(120,62,18,.16) 9px 11px,rgba(120,62,18,0) 11px 23px),
-    linear-gradient(180deg,#f4c585 0,#e3a660 55%,#cf8a45 100%);
-  box-shadow:inset 0 0 0 2px rgba(110,58,18,.35),0 10px 22px -8px rgba(0,0,0,.6);
+    repeating-linear-gradient(178deg,rgba(122,104,91,0) 0 9px,rgba(122,104,91,.22) 9px 11px,rgba(122,104,91,0) 11px 23px),
+    linear-gradient(180deg,#FFC044 0,#F4A737 55%,#E88D2A 100%);
+  box-shadow:inset 0 0 0 2px rgba(122,104,91,.5),0 10px 22px -8px rgba(0,0,0,.6);
 }
 .gd-sign .paw{width:.8em;height:.8em;color:var(--gd-navy)}
 .gd-plaid{
@@ -700,12 +703,12 @@ body.gd #gd-sec-art:not([hidden]){display:block}
 
 /* Search and filters on the Game Day page (the same controls as the main site, in team colors) */
 body.gd #view-browse{
-  --ink:#fff;--ink-soft:var(--gd-sky);--olive:var(--gd-orange);--olive-deep:#f5a463;--amber:var(--gd-orange);
-  --rule:rgba(255,255,255,.3);--paper-light:var(--gd-navy);--paper-deep:rgba(255,255,255,.12);--card:#fff;--script:var(--gd-script);
+  --ink:#fff;--ink-soft:rgba(255,255,255,.85);--olive:var(--gd-orange);--olive-deep:var(--gd-yellow);--amber:var(--gd-orange);
+  --rule:rgba(255,255,255,.3);--paper-light:var(--gd-navy);--gd-soft:rgba(255,255,255,.85);--paper-deep:rgba(255,255,255,.12);--card:#fff;--script:var(--gd-script);
   color:#fff;
 }
 body.gd #view-browse .search-box input{background:#fff;background-image:none;color:var(--gd-navy);border-color:#fff}
-body.gd #view-browse .search-box input::placeholder{color:#5b6b82}
+body.gd #view-browse .search-box input::placeholder{color:#7A685B}
 body.gd #view-browse .search-box .icon{color:var(--gd-slate)}
 body.gd #view-browse .scope span{font-family:var(--body)}
 body.gd #view-browse .scope input:checked + span{color:var(--gd-navy)}
@@ -744,10 +747,10 @@ body.gd #view-browse .empty{color:var(--gd-sky)}
 }
 .gd-card{
   display:flex;flex-direction:column;gap:4px;text-decoration:none;position:relative;
-  background:var(--gd-cream);color:var(--gd-navy);padding:16px 18px 14px 20px;border-left:7px solid var(--gd-orange);
+  background:var(--gd-cream);color:var(--gd-navy);padding:16px 18px 14px 20px;border-left:7px solid var(--gd-orange);box-shadow:0 10px 22px -14px rgba(0,0,0,.8);
   transition:background-color .15s;
 }
-.gd-card:hover{background:#fff}
+.gd-card:hover{background:#FFF6E5}
 .gd-card .sec{font-family:var(--gd-face);font-size:.8rem;letter-spacing:.04em;color:var(--gd-orange-ink)}
 .gd-card .fav{font-size:.85rem;color:var(--gd-orange-ink)}
 .gd-card h3{font-family:var(--gd-face);font-weight:400;font-size:1.22rem;line-height:1.22;margin:0}
@@ -771,7 +774,7 @@ body.gd .gd-only{display:inline-flex!important}
 /* A Game Day recipe page: the regular recipe on a cream game-day card */
 body.gd #view-recipe{
   --ink:var(--gd-navy);--ink-soft:var(--gd-slate);--olive:var(--gd-orange);--olive-deep:var(--gd-orange-ink);--amber:var(--gd-orange-ink);
-  --rule:rgba(12,35,64,.28);--card:#fff;--paper-light:#fff;--paper-deep:#f1e8d8;--display:var(--gd-face);
+  --rule:rgba(11,35,65,.28);--card:#fff;--paper-light:#fff;--paper-deep:#FFF4DD;--display:var(--gd-face);
   color:var(--gd-navy);background:var(--gd-cream);max-width:1200px;margin:0 auto;font-synthesis:none;
   padding:clamp(20px,4vw,46px) clamp(14px,4vw,50px);border-top:8px solid var(--gd-orange);
   box-shadow:0 26px 54px -26px rgba(0,0,0,.75);
@@ -3471,7 +3474,7 @@ function route(){
   if (!m || gd) Music.leave();
   setBrowseMode(gd);
   document.body.classList.toggle('gd', gd);
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', gd ? '#0C2340' : '#f0e0c0');
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', gd ? '#0B2341' : '#f0e0c0');
   let tab = '';
   if (m){
     const rid = decodeURIComponent(m[1]);
